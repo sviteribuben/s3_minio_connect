@@ -1,36 +1,54 @@
+"""Main entry point for S3 client demonstration."""
+
 import asyncio
 
 from dotenv import load_dotenv
 
-from logging_config import configure_logging
-from s3_client import S3Client, load_config_from_env
+from di import DIContainer
 
 
 async def main() -> None:
-    """Run demonstration workflow for S3 client."""
+    """Run demonstration workflow for S3 client using dependency injection."""
+    # Load environment variables from .env file
     load_dotenv()
-    logger = configure_logging()
 
-    config = load_config_from_env()
+    # Initialize dependency injection container
+    container = DIContainer()
+
+    # Get dependencies from container
+    logger = container.get_logger()
+    s3_client = container.create_s3_client()
+
     logger.info("Starting S3 demo")
 
-    async with S3Client(config) as s3:
+    async with s3_client:
         key = "demo/hello.txt"
-        data = b"Hello from aiobotocore + MinIO with logging!\n"
+        data = b"Hello from aiobotocore + MinIO with dependency injection!\n"
 
-        await s3.upload_bytes(key, data, content_type="text/plain; charset=utf-8")
+        # Upload object
+        await s3_client.upload_bytes(
+            key, data, content_type="text/plain; charset=utf-8"
+        )
+        logger.info("Uploaded object: %s", key)
 
-        keys = await s3.list_objects(prefix="demo/")
+        # List objects
+        keys = await s3_client.list_objects(prefix="demo/")
         logger.info("Objects in prefix 'demo/': %s", keys)
 
-        downloaded = await s3.download_bytes(key)
+        # Download object
+        downloaded = await s3_client.download_bytes(key)
         logger.info("Downloaded content: %s", downloaded.decode("utf-8").strip())
 
-        async for chunk in s3.iter_object(key, chunk_size=8):
+        # Stream object in chunks
+        logger.debug("Streaming object in chunks:")
+        async for chunk in s3_client.iter_object(key, chunk_size=8):
             logger.debug("Streamed chunk: %r", chunk)
 
-        await s3.delete_object(key)
-        logger.info("Demo finished")
+        # Delete object
+        await s3_client.delete_object(key)
+        logger.info("Deleted object: %s", key)
+
+    logger.info("Demo finished successfully")
 
 
 if __name__ == "__main__":

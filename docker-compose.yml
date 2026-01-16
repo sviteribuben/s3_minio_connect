@@ -1,5 +1,3 @@
-version: "3.9"
-
 services:
   minio:
     image: minio/minio:latest
@@ -11,7 +9,8 @@ services:
       - "9000:9000"   # S3 endpoint
       - "8900:8900"   # Web console
     volumes:
-      - minio-/data/minio
+      - minio_data:/data/minio
 
 volumes:
-  minio-
+  minio_data:
+  

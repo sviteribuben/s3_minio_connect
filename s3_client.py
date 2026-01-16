@@ -1,48 +1,14 @@
+"""S3 client implementation with async support."""
+
 import logging
-import os
 from contextlib import AsyncExitStack
 from typing import AsyncIterator, BinaryIO, Optional
 
 from aiobotocore.session import AioSession
 
+from config import S3Config
 
 logger = logging.getLogger("s3_demo.s3")
-
-
-class S3Config:
-    """Configuration for S3-compatible object storage.
-
-    Parameters
-    ----------
-    endpoint_url : str
-        S3 endpoint URL (for example, MinIO endpoint).
-    access_key : str
-        Access key for S3-compatible storage.
-    secret_key : str
-        Secret key for S3-compatible storage.
-    region_name : str, optional
-        AWS region name, by default ``"us-east-1"``.
-    bucket : str, optional
-        Default bucket name, by default ``"test-bucket"``.
-    use_ssl : bool, optional
-        Whether to use SSL for the endpoint, by default ``False``.
-    """
-
-    def __init__(
-        self,
-        endpoint_url: str,
-        access_key: str,
-        secret_key: str,
-        region_name: str = "us-east-1",
-        bucket: str = "test-bucket",
-        use_ssl: bool = False,
-    ) -> None:
-        self.endpoint_url = endpoint_url
-        self.access_key = access_key
-        self.secret_key = secret_key
-        self.region_name = region_name
-        self.bucket = bucket
-        self.use_ssl = use_ssl
 
 
 class S3Client:
@@ -281,21 +247,3 @@ class S3Client:
         keys.sort()
         logger.debug("Found %d objects in %s", len(keys), self.bucket)
         return keys
-
-
-def load_config_from_env() -> S3Config:
-    """Load S3 configuration from environment variables.
-
-    Returns
-    -------
-    S3Config
-        Configuration built from environment variables.
-    """
-    return S3Config(
-        endpoint_url=os.getenv("S3_ENDPOINT_URL"),
-        access_key=os.getenv("S3_ACCESS_KEY"),
-        secret_key=os.getenv("S3_SECRET_KEY"),
-        region_name=os.getenv("S3_REGION"),
-        bucket=os.getenv("S3_BUCKET"),
-        use_ssl=False,
-    )
