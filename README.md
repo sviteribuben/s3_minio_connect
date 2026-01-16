@@ -35,21 +35,9 @@ cd s3_minio_connect
 uv sync
 ```
 
-Или с использованием pip:
-
-```bash
-pip install -e .
-```
-
 ### 3. Настройка окружения
 
-Скопируйте пример файла окружения:
-
-```bash
-cp .env.example .env
-```
-
-Отредактируйте `.env` файл с вашими настройками:
+Отредактируйте `.env` файл с вашими настройками (далее - пример):
 
 ```env
 S3_ENDPOINT_URL=http://localhost:9000
@@ -58,6 +46,11 @@ S3_SECRET_KEY=minioadmin
 S3_REGION=us-east-1
 S3_BUCKET=test-bucket
 S3_USE_SSL=false
+```
+
+```env.minio
+MINIO_ROOT_USER=minio
+MINIO_ROOT_PASSWORD=minio123
 ```
 
 ## 🐳 Запуск MinIO с Docker Compose
@@ -134,14 +127,10 @@ if __name__ == "__main__":
 
 ### Запуск демо
 
-```bash
-python main.py
-```
-
 Или с UV:
 
 ```bash
-uv run python main.py
+uv run main.py
 ```
 
 ## 📚 API Документация
@@ -307,7 +296,7 @@ uv sync --group dev
 ### Линтинг
 
 ```bash
-ruff check .
+uv run ty check .
 ```
 
 ### Форматирование
@@ -369,9 +358,6 @@ cat .env
 2. Учетные данные в `.env` совпадают с настройками MinIO
 3. Бакет существует или будет создан автоматически
 
-## 📄 Лицензия
-
-MIT
 
 ## 🤝 Вклад
 
