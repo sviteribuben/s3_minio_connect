@@ -292,10 +292,10 @@ def load_config_from_env() -> S3Config:
         Configuration built from environment variables.
     """
     return S3Config(
-        endpoint_url=os.getenv("S3_ENDPOINT_URL", "http://localhost:9000"),
-        access_key=os.getenv("S3_ACCESS_KEY", "minio"),
-        secret_key=os.getenv("S3_SECRET_KEY", "minio123"),
-        region_name=os.getenv("S3_REGION", "us-east-1"),
-        bucket=os.getenv("S3_BUCKET", "test-bucket"),
+        endpoint_url=os.getenv("S3_ENDPOINT_URL"),
+        access_key=os.getenv("S3_ACCESS_KEY"),
+        secret_key=os.getenv("S3_SECRET_KEY"),
+        region_name=os.getenv("S3_REGION"),
+        bucket=os.getenv("S3_BUCKET"),
         use_ssl=False,
     )

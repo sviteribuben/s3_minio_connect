@@ -1,0 +1,17 @@
+version: "3.9"
+
+services:
+  minio:
+    image: minio/minio:latest
+    container_name: local-minio
+    command: server /data/minio --console-address ":8900"
+    env_file:
+      - .env.minio
+    ports:
+      - "9000:9000"   # S3 endpoint
+      - "8900:8900"   # Web console
+    volumes:
+      - minio-/data/minio
+
+volumes:
+  minio-
